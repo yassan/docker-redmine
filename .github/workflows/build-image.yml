@@ -25,9 +25,9 @@ jobs:
       matrix:
         include:
           - flavor: redmine
-            version: 7.0.3
+            version: 7.0.4
           - flavor: redmica
-            version: 4.1.8
+            version: 4.2.1
 
     steps:
       - name: Checkout code

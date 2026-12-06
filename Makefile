@@ -1,7 +1,7 @@
 IMAGE_REPO ?= ghcr.io/yassan/redmine
 FLAVOR ?= redmine
-REDMINE_VERSION ?= 7.0.3
-REDMICA_VERSION ?= 4.1.8
+REDMINE_VERSION ?= 7.0.4
+REDMICA_VERSION ?= 4.2.1
 RUBY_IMAGE ?= ruby:4.0.9-slim-bookworm@sha256:7b4fd26ff09739374536c8061253a9bd4a8e0055dc71f91c68f61548af223087
 IMAGE_REVISION ?= 4
 CI_RUBY_VERSION ?= 4.0.9
@@ -67,12 +67,12 @@ help:
 	@echo ""
 	@echo "-- Help Menu"
 	@echo ""
-	@echo "   make build FLAVOR=redmine VERSION=7.0.3"
-	@echo "   make build FLAVOR=redmica VERSION=4.1.8"
-	@echo "   make push FLAVOR=redmine VERSION=7.0.3"
-	@echo "   make push FLAVOR=redmica VERSION=4.1.8"
-	@echo "   make up FLAVOR=redmine VERSION=7.0.3 APP_PORT=10083"
-	@echo "   make up FLAVOR=redmica VERSION=4.1.8 APP_PORT=10084"
+	@echo "   make build FLAVOR=redmine VERSION=7.0.4"
+	@echo "   make build FLAVOR=redmica VERSION=4.2.1"
+	@echo "   make push FLAVOR=redmine VERSION=7.0.4"
+	@echo "   make push FLAVOR=redmica VERSION=4.2.1"
+	@echo "   make up FLAVOR=redmine VERSION=7.0.4 APP_PORT=10083"
+	@echo "   make up FLAVOR=redmica VERSION=4.2.1 APP_PORT=10084"
 	@echo "   make down FLAVOR=redmine"
 	@echo "   make down FLAVOR=redmica"
 	@echo "   make logs FLAVOR=redmine"

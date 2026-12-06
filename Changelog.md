@@ -1,6 +1,8 @@
 # Changelog
 
 **unreleased**
+- Update the default images to [Redmine 7.0.4](https://www.redmine.org/news/165) and [RedMica 4.2.1](https://github.com/redmica/redmica/releases/tag/v4.2.1) on Ruby 4.0.9.
+- Prevent switching RedMica 4.2 data volumes or backups to Redmine 7.0 because RedMica 4.2 includes additional migrations.
 - Adopt digest-pinned Ruby 4.0.9 for Redmine 7.0.3 and RedMica 4.1.8 after plugin lifecycle, Ruby switch/recovery, Japanese SMTP, backup/restore and performance checks.
 - Make the CI smoke test's exact expected Ruby version explicit and preserve reproducible comparison fixtures and raw measurements.
 - Upgrade the default Redmine flavor to 7.0.3 on Ruby 3.4.9, and rehearse the 6.1.6 migration and recovery from a pre-upgrade backup with four plugins.

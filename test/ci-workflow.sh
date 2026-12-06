@@ -7,9 +7,9 @@ IMAGE_WORKFLOW=${ROOT_DIR}/.github/workflows/build-image.yml
 
 grep -Fq 'IMAGE_REPO: ghcr.io/yassan/redmine' "${IMAGE_WORKFLOW}"
 grep -Fq 'flavor: redmine' "${IMAGE_WORKFLOW}"
-grep -Fq 'version: 7.0.3' "${IMAGE_WORKFLOW}"
+grep -Fq 'version: 7.0.4' "${IMAGE_WORKFLOW}"
 grep -Fq 'flavor: redmica' "${IMAGE_WORKFLOW}"
-grep -Fq 'version: 4.1.8' "${IMAGE_WORKFLOW}"
+grep -Fq 'version: 4.2.1' "${IMAGE_WORKFLOW}"
 grep -Fq 'push: false' "${IMAGE_WORKFLOW}"
 grep -Fq "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" "${WORKFLOW}"
 grep -Fq 'needs: static-tests' "${WORKFLOW}"

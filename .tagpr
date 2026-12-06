@@ -1,0 +1,5 @@
+[tagpr]
+    releaseBranch = master
+    versionFile = VERSION
+    vPrefix = true
+    changelogFile = Changelog.md

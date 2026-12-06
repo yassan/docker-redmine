@@ -23,9 +23,36 @@ jobs:
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    outputs:
+      image-changed: ${{ steps.image-changes.outputs.changed }}
     steps:
       - name: Checkout code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+
+      - name: Check for image changes
+        id: image-changes
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/'))
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="$BEFORE"
+          if [[ "$EVENT" == pull_request ]]; then
+            # Checkout uses the PR merge commit. Its first parent is the base.
+            base=HEAD^1
+          fi
+
+          changed=true
+          # Build when the base cannot be compared, for example on a new branch.
+          if [[ -n "$base" ]] && git cat-file -e "${base}^{commit}" 2>/dev/null &&
+            git diff --quiet --no-renames "$base" HEAD -- \
+              Dockerfile .dockerignore Dockerfile.dockerignore assets/ entrypoint.sh VERSION \
+              Makefile test/ci-smoke.sh .github/workflows/build-image.yml; then
+            changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
       - name: Check pinned GitHub Actions
         uses: suzuki-shunsuke/pinact-action@b1a1f46bb10f2908950d95f626ca8cc109e2cf7d # v3.1.0
@@ -52,7 +79,8 @@ jobs:
       github.triggering_actor == 'yassan' &&
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository) &&
-      !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+      (github.event_name == 'workflow_dispatch' ||
+      needs.static-tests.outputs.image-changed == 'true')
     uses: ./.github/workflows/build-image.yml
 
   build-test-publish:

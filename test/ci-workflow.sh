@@ -3,21 +3,47 @@ set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WORKFLOW=${ROOT_DIR}/.github/workflows/build.yml
+IMAGE_WORKFLOW=${ROOT_DIR}/.github/workflows/build-image.yml
 
-grep -Fq 'IMAGE_REPO: yassan/redmine' "${WORKFLOW}"
-grep -Fq 'flavor: redmine' "${WORKFLOW}"
-grep -Fq 'version: 7.0.3' "${WORKFLOW}"
-grep -Fq 'flavor: redmica' "${WORKFLOW}"
-grep -Fq 'version: 4.1.8' "${WORKFLOW}"
-grep -Fq 'push: false' "${WORKFLOW}"
+grep -Fq 'IMAGE_REPO: ghcr.io/yassan/redmine' "${IMAGE_WORKFLOW}"
+grep -Fq 'flavor: redmine' "${IMAGE_WORKFLOW}"
+grep -Fq 'version: 7.0.3' "${IMAGE_WORKFLOW}"
+grep -Fq 'flavor: redmica' "${IMAGE_WORKFLOW}"
+grep -Fq 'version: 4.1.8' "${IMAGE_WORKFLOW}"
+grep -Fq 'push: false' "${IMAGE_WORKFLOW}"
 grep -Fq "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" "${WORKFLOW}"
 grep -Fq 'needs: static-tests' "${WORKFLOW}"
-grep -Fq 'make ci-smoke' "${WORKFLOW}"
-grep -Fq 'CI_RUBY_VERSION:' "${WORKFLOW}"
-grep -Fq 'steps.build.outputs.digest' "${WORKFLOW}"
+grep -Fq 'packages: write' "${WORKFLOW}"
+grep -Fq 'publish: true' "${WORKFLOW}"
+grep -Fq 'default: false' "${IMAGE_WORKFLOW}"
+grep -Fq 'registry: ghcr.io' "${IMAGE_WORKFLOW}"
+grep -Fq 'password: ${{ secrets.GITHUB_TOKEN }}' "${IMAGE_WORKFLOW}"
+grep -Fq 'make ci-smoke' "${IMAGE_WORKFLOW}"
+grep -Fq 'CI_RUBY_VERSION:' "${IMAGE_WORKFLOW}"
+grep -Fq 'steps.build.outputs.digest' "${IMAGE_WORKFLOW}"
 
-if grep -Fq 'sameersbn/redmine' "${WORKFLOW}"; then
-  echo 'upstream registry remains in fork workflow' >&2
+# A partial re-run can start at either build job.
+for condition in \
+  "github.repository == 'yassan/docker-redmine' &&" \
+  "github.actor == 'yassan' &&" \
+  "github.triggering_actor == 'yassan' &&"; do
+  if [[ $(grep -Fc -- "${condition}" "${WORKFLOW}") != 3 ]]; then
+    echo "expected all CI jobs to check: ${condition}" >&2
+    exit 1
+  fi
+done
+
+for condition in \
+  "(github.event_name != 'pull_request' ||" \
+  "github.event.pull_request.head.repo.full_name == github.repository)"; do
+  if [[ $(grep -Fc -- "${condition}" "${WORKFLOW}") != 2 ]]; then
+    echo "expected both jobs that can run for PRs to check: ${condition}" >&2
+    exit 1
+  fi
+done
+
+if grep -Eq 'sameersbn/redmine|DOCKERHUB_(USERNAME|TOKEN)' "${WORKFLOW}" "${IMAGE_WORKFLOW}"; then
+  echo 'old registry settings remain in CI workflows' >&2
   exit 1
 fi
 

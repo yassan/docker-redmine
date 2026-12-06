@@ -13,14 +13,15 @@ on:
 permissions:
   contents: read
 
-env:
-  IMAGE_REPO: yassan/redmine
-  RUBY_IMAGE: ruby:4.0.9-slim-bookworm@sha256:7b4fd26ff09739374536c8061253a9bd4a8e0055dc71f91c68f61548af223087
-  IMAGE_REVISION: '4'
-
 jobs:
   static-tests:
     name: Static regression tests
+    if: >-
+      github.repository == 'yassan/docker-redmine' &&
+      github.actor == 'yassan' &&
+      github.triggering_actor == 'yassan' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -35,69 +36,29 @@ jobs:
           bash test/assets-configuration.sh
           bash test/ci-workflow.sh
 
-  build-test-publish:
-    name: ${{ matrix.flavor }} ${{ matrix.version }}
+  build-test:
+    name: Build and test
     needs: static-tests
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavor: redmine
-            version: 7.0.3
-          - flavor: redmica
-            version: 4.1.8
+    if: >-
+      github.repository == 'yassan/docker-redmine' &&
+      github.actor == 'yassan' &&
+      github.triggering_actor == 'yassan' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) &&
+      !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    uses: ./.github/workflows/build-image.yml
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Build test image
-        id: build
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          load: true
-          push: false
-          tags: ci-redmine:${{ github.sha }}-${{ matrix.flavor }}
-          build-args: |
-            RUBY_IMAGE=${{ env.RUBY_IMAGE }}
-            REDMINE_FLAVOR=${{ matrix.flavor }}
-            REDMINE_VERSION=${{ matrix.version }}
-            IMAGE_REVISION=${{ env.IMAGE_REVISION }}
-
-      - name: Smoke test built image
-        env:
-          CI_IMAGE: ci-redmine:${{ github.sha }}-${{ matrix.flavor }}
-          FLAVOR: ${{ matrix.flavor }}
-          VERSION: ${{ matrix.version }}
-          CI_RUBY_VERSION: '4.0.9'
-        run: make ci-smoke
-
-      - name: Record tested build digest
-        env:
-          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
-        run: echo "${{ matrix.flavor }} ${{ matrix.version }} build digest \`${BUILD_DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Login to Docker Hub
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Publish tested image
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        env:
-          LOCAL_IMAGE: ci-redmine:${{ github.sha }}-${{ matrix.flavor }}
-          VERSION_TAG: ${{ env.IMAGE_REPO }}:${{ matrix.flavor }}-${{ matrix.version }}
-          LATEST_TAG: ${{ env.IMAGE_REPO }}:${{ matrix.flavor }}-latest
-        run: |
-          docker tag "$LOCAL_IMAGE" "$VERSION_TAG"
-          docker tag "$LOCAL_IMAGE" "$LATEST_TAG"
-          docker push "$VERSION_TAG"
-          docker push "$LATEST_TAG"
-          docker image inspect "$VERSION_TAG" --format '{{join .RepoDigests "\n"}}' >> "$GITHUB_STEP_SUMMARY"
+  build-test-publish:
+    name: Build, test, and publish
+    needs: static-tests
+    if: >-
+      github.repository == 'yassan/docker-redmine' &&
+      github.actor == 'yassan' &&
+      github.triggering_actor == 'yassan' &&
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build-image.yml
+    with:
+      publish: true

@@ -170,12 +170,12 @@ Important parameters:
 - `DB_PASS`
 - `DB_NAME`
 - `POSTGRES_SUPERUSER_PASSWORD`: required for the bundled PostgreSQL service; keep it distinct from `DB_PASS`
-- `IMAGE_REPO`: image repository name, default `yassan/redmine`
+- `IMAGE_REPO`: image repository name, default `ghcr.io/yassan/redmine`
 
 Example:
 
 ```bash
-make up FLAVOR=redmica VERSION=4.1.8 APP_PORT=11084 IMAGE_REPO=yassan/redmine
+make up FLAVOR=redmica VERSION=4.1.8 APP_PORT=11084 IMAGE_REPO=ghcr.io/yassan/redmine
 ```
 
 ## CI and Release Tags
@@ -186,10 +186,11 @@ log in to a registry and never push images. A pushed Git tag matching
 `v*.*.*` is the only publishing event, and publication runs only after the
 same locally loaded image has passed its flavor smoke test.
 
-Each release publishes versioned and flavor-specific moving tags to Docker
-Hub. For the current versions these are `yassan/redmine:redmine-7.0.3`,
-`yassan/redmine:redmine-latest`, `yassan/redmine:redmica-4.1.8`, and
-`yassan/redmine:redmica-latest`. There is intentionally no unqualified
+Each release publishes versioned and flavor-specific moving tags to the GitHub
+Container Registry using the workflow's `GITHUB_TOKEN`. For the current
+versions these are `ghcr.io/yassan/redmine:redmine-7.0.3`,
+`ghcr.io/yassan/redmine:redmine-latest`, `ghcr.io/yassan/redmine:redmica-4.1.8`,
+and `ghcr.io/yassan/redmine:redmica-latest`. There is intentionally no unqualified
 `latest`, because it would not identify an application flavor. The workflow
 records the tested build digest and the pushed repository digest in the job
 summary. Create the release tag only after updating the version matrix,

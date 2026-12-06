@@ -1,4 +1,4 @@
-IMAGE_REPO ?= yassan/redmine
+IMAGE_REPO ?= ghcr.io/yassan/redmine
 FLAVOR ?= redmine
 REDMINE_VERSION ?= 7.0.3
 REDMICA_VERSION ?= 4.1.8

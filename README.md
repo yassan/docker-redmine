@@ -200,6 +200,22 @@ Makefile defaults, changelog, and release metadata tests together.
 still overrides that default. Pin `RUBY_IMAGE` to a tested tag or digest in
 release automation when reproducible rebuilds are required.
 
+### Pinning GitHub Actions
+
+Install [pinact v5](https://github.com/suzuki-shunsuke/pinact/blob/v5.0.0/INSTALL.md)
+and run these commands from this repository:
+
+```sh
+pinact run                         # Pin new or changed action references
+pinact run --check --verify-comment # Check pins and version comments against GitHub
+pinact run --fix=false --no-api      # Check SHA format and comment presence offline
+```
+
+CI runs the offline check before the shell regression tests. It fails if an
+external action reference in the configured workflow or composite action files
+lacks a full commit SHA or a version comment. If the repository uses an Actions
+allowlist, include `suzuki-shunsuke/pinact-action@*`.
+
 ## Upgrade Notes for Redmine 7.0.3 / RedMica 4.1.8
 
 Before replacing a running container, create and verify an application backup.

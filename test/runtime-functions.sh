@@ -47,6 +47,21 @@ set +u
 source "${ROOT_DIR}/assets/runtime/functions"
 set -u
 
+[[ $(redmine_compat_version redmica 4.2.1) == 7.0.3 ]]
+[[ $(redmine_compat_version redmica 4.1.8) == 7.0.3 ]]
+validate_flavor_transition redmica 4.1.8 redmica 4.2.1
+validate_flavor_transition redmine 7.0.3 redmica 4.2.1
+if validate_flavor_transition redmica 4.2.1 redmine 7.0.4 2>"${TEST_DIR}/transition.log"; then
+  echo 'Redmine 7.0 must reject RedMica 4.2 data' >&2
+  exit 1
+fi
+grep -Fq 'Cannot change from redmica 4.2.1 to redmine 7.0.4' "${TEST_DIR}/transition.log"
+if validate_flavor_transition redmine 7.0.4 redmica 4.1.8 2>"${TEST_DIR}/transition.log"; then
+  echo 'RedMica 4.1 must reject Redmine 7.0 data' >&2
+  exit 1
+fi
+grep -Fq 'Cannot change from redmine 7.0.4 to redmica 4.1.8' "${TEST_DIR}/transition.log"
+
 DB_SKIP_CHECK=false
 DB_ADAPTER=mysql2
 DB_HOST='mysql host;not-a-command'

@@ -39,8 +39,8 @@ The image can be built in two flavors:
 
 Current defaults in this repository:
 
-- `redmine`: `7.0.3`
-- `redmica`: `4.1.8`
+- `redmine`: `7.0.4`
+- `redmica`: `4.2.1`
 
 The flavor is selected at build time through `REDMINE_FLAVOR`, and the application archive is downloaded accordingly.
 
@@ -73,7 +73,7 @@ make up-redmine
 This uses the defaults below:
 
 - flavor: `redmine`
-- version: `7.0.3`
+- version: `7.0.4`
 - app port: `10083`
 - database name: `redmine_production`
 
@@ -86,7 +86,7 @@ make up-redmica
 This uses the defaults below:
 
 - flavor: `redmica`
-- version: `4.1.8`
+- version: `4.2.1`
 - app port: `10084`
 - database name: `redmica_production`
 
@@ -104,8 +104,8 @@ Please allow the application a short time to bootstrap on the first run.
 ### Build
 
 ```bash
-make build FLAVOR=redmine VERSION=7.0.3
-make build FLAVOR=redmica VERSION=4.1.8
+make build FLAVOR=redmine VERSION=7.0.4
+make build FLAVOR=redmica VERSION=4.2.1
 ```
 
 ### Push
@@ -113,8 +113,8 @@ make build FLAVOR=redmica VERSION=4.1.8
 Push an already-built image using either the generic target or a flavor-specific shortcut:
 
 ```bash
-make push FLAVOR=redmine VERSION=7.0.3
-make push FLAVOR=redmica VERSION=4.1.8
+make push FLAVOR=redmine VERSION=7.0.4
+make push FLAVOR=redmica VERSION=4.2.1
 make push-redmine
 make push-redmica
 ```
@@ -122,29 +122,29 @@ make push-redmica
 ### Start
 
 ```bash
-make up FLAVOR=redmine VERSION=7.0.3 APP_PORT=10083
-make up FLAVOR=redmica VERSION=4.1.8 APP_PORT=10084
+make up FLAVOR=redmine VERSION=7.0.4 APP_PORT=10083
+make up FLAVOR=redmica VERSION=4.2.1 APP_PORT=10084
 ```
 
 ### Stop
 
 ```bash
-make down FLAVOR=redmine VERSION=7.0.3
-make down FLAVOR=redmica VERSION=4.1.8
+make down FLAVOR=redmine VERSION=7.0.4
+make down FLAVOR=redmica VERSION=4.2.1
 ```
 
 ### Logs
 
 ```bash
-make logs FLAVOR=redmine VERSION=7.0.3
-make logs FLAVOR=redmica VERSION=4.1.8
+make logs FLAVOR=redmine VERSION=7.0.4
+make logs FLAVOR=redmica VERSION=4.2.1
 ```
 
 ### Render Effective Compose Config
 
 ```bash
-make config FLAVOR=redmine VERSION=7.0.3
-make config FLAVOR=redmica VERSION=4.1.8
+make config FLAVOR=redmine VERSION=7.0.4
+make config FLAVOR=redmica VERSION=4.2.1
 ```
 
 Run `make help` for the shortcut targets and examples bundled with this repository.
@@ -157,8 +157,8 @@ Important parameters:
 
 - `FLAVOR`: `redmine` or `redmica`
 - `VERSION`: application version to build; defaults to the selected flavor's version
-- `REDMINE_VERSION`: default Redmine version, currently `7.0.3`
-- `REDMICA_VERSION`: default RedMica version, currently `4.1.8`
+- `REDMINE_VERSION`: default Redmine version, currently `7.0.4`
+- `REDMICA_VERSION`: default RedMica version, currently `4.2.1`
 - `RUBY_IMAGE`: Ruby base image, currently `ruby:4.0.9-slim-bookworm` pinned to the tested manifest digest in the Makefile
 - `CI_RUBY_VERSION`: exact Ruby version expected by `make ci-smoke`, currently `4.0.9`; override it when testing a custom Ruby base
 - `IMAGE_REVISION`: persisted cache compatibility revision, currently `4`
@@ -175,7 +175,7 @@ Important parameters:
 Example:
 
 ```bash
-make up FLAVOR=redmica VERSION=4.1.8 APP_PORT=11084 IMAGE_REPO=ghcr.io/yassan/redmine
+make up FLAVOR=redmica VERSION=4.2.1 APP_PORT=11084 IMAGE_REPO=ghcr.io/yassan/redmine
 ```
 
 ## CI and Release Tags
@@ -191,8 +191,8 @@ the same locally loaded image passes its smoke test.
 
 Each release publishes versioned and flavor-specific moving tags to the GitHub
 Container Registry using the workflow's `GITHUB_TOKEN`. For the current
-versions these are `ghcr.io/yassan/redmine:redmine-7.0.3`,
-`ghcr.io/yassan/redmine:redmine-latest`, `ghcr.io/yassan/redmine:redmica-4.1.8`,
+versions these are `ghcr.io/yassan/redmine:redmine-7.0.4`,
+`ghcr.io/yassan/redmine:redmine-latest`, `ghcr.io/yassan/redmine:redmica-4.2.1`,
 and `ghcr.io/yassan/redmine:redmica-latest`. There is intentionally no unqualified
 `latest`, because it would not identify an application flavor. The workflow
 records the tested build digest and the pushed repository digest in the job
@@ -245,7 +245,7 @@ external action reference in the configured workflow or composite action files
 lacks a full commit SHA or a version comment. If the repository uses an Actions
 allowlist, include `suzuki-shunsuke/pinact-action@*`.
 
-## Upgrade Notes for Redmine 7.0.3 / RedMica 4.1.8
+## Upgrade Notes for Redmine 7.0.4 / RedMica 4.2.1
 
 Before replacing a running container, create and verify an application backup.
 Keep the old database and data volume untouched until the new image has passed
@@ -253,29 +253,19 @@ the `/up` check and an authenticated smoke test. The first start refreshes the
 persisted Gem bundle and runs database migrations; do not point the old image at
 the migrated database afterward.
 
-Redmine 7.0.3 and RedMica 4.1.8 use Rails 8.1.4. Both images are built and
-tested with Ruby 4.0.9 on Bookworm. Their Gem dependency versions differ;
-validate plugins separately for each flavor.
-The image now uses Nokogiri's native Linux gem rather than forcing system
-libxml2/libxslt at build time.
+Redmine 7.0.4 and RedMica 4.2.1 use Rails 8.1.4.1 and Nokogiri 1.19.7 or
+later. Both builds use the digest-pinned Ruby 4.0.9 Bookworm base. Their Gem
+dependencies differ, so validate plugins on each flavor.
 
-The shared default is now Ruby 4.0.9. The
-[current Ruby evaluation](test/RUBY40-REDMINE70.md) covers both flavors with
-four approved plugins, Ruby 3.4→4.0→3.4→4.0 switching, native-gem/cache
-refresh, Japanese notifications, backup/restore and controlled performance.
-The [previous evaluation](test/RUBY40.md) used Redmine 6.1.6, whose Ruby
-constraint differs from 7.0.3. Building 6.1.x for recovery requires an explicit
-Ruby 3.4 `RUBY_IMAGE`; retain the verified old image and pre-upgrade backup.
+The [Ruby 4.0 evaluation](test/RUBY40-REDMINE70.md) covers the previous
+Redmine 7.0.3 and RedMica 4.1.8 images. For recovery with a Redmine 6.1.x
+image, use its Ruby 3.4 base and a pre-upgrade backup. See the
+[6.1.6 to 7.0.3 migration and recovery rehearsal](test/REDMINE70.md) for the
+separate database and data volume used during recovery.
 
-For Redmine 6.1.6 → 7.0.3, follow the
-[migration and recovery rehearsal](test/REDMINE70.md). The upgrade includes
-database migrations; recovery uses the old image and the backup made before
-the upgrade in a separate empty database/data volume. An old image must not
-be pointed at the upgraded database.
-
-Redmine 7 data/archives are also rejected on RedMica 4.1: its migration set
-differs, even though the runtime's compatibility ordering number is the same.
-Restore RedMica's own pre-upgrade backup when recovering that flavor.
+RedMica 4.2 is based on Redmine 7.0.3 and includes additional migrations.
+The updated Redmine image rejects RedMica 4.2 data volumes and backups. Recover
+with the original flavor and its pre-upgrade backup.
 
 Third-party plugins and themes are not covered unless they are explicitly
 included in a release test. Validate each production plugin against the target
@@ -292,8 +282,8 @@ the full-tree cache has been prepared.
 Custom themes are copied before plugin migrations so any Rails boot triggered
 by a plugin sees the theme assets. The runtime tracks only theme directory
 names originating in the data volume, allowing a removed custom theme to be
-deleted without removing Redmine's built-in themes. Redmine 7.0.3 and RedMica
-4.1.8 detect added, changed, and removed assets by content, including files
+deleted without removing Redmine's built-in themes. Redmine 7.0.4 and RedMica
+4.2.1 detect added, changed, and removed assets by content, including files
 from archives whose modification times are older than the current manifest.
 
 For sub-URI deployments, set `REDMINE_RELATIVE_URL_ROOT` (for example,
@@ -383,8 +373,8 @@ To run the isolated PostgreSQL integration test after building an app image,
 first make `postgres:18.4-bookworm` available locally with `docker pull`:
 
 ```bash
-./test/postgresql-integration.sh IMAGE redmine 7.0.3
-./test/postgresql-integration.sh IMAGE redmica 4.1.8
+./test/postgresql-integration.sh IMAGE redmine 7.0.4
+./test/postgresql-integration.sh IMAGE redmica 4.2.1
 ```
 
 Each run uses project-scoped volumes and removes only that test project's

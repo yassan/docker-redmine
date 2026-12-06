@@ -211,11 +211,13 @@ allowlist, add `Songmu/tagpr@*`. The release preparation job uses the
 repository's `GITHUB_TOKEN`.
 
 After a push to `master` by `yassan`, tagpr creates or updates a release PR.
-Review the proposed distribution version in `VERSION` and the changes in
-`Changelog.md` before merging. Check the proposed version especially on the
-first release, because the repository had no existing `v*.*.*` tag when
-tagpr was introduced. Redmine and RedMica image tags still use the application
-versions from the build matrix.
+tagpr proposes a CalVer distribution version in `VERSION` when it creates or
+refreshes the release PR. Git tags use `vYYYY.MMDD.N`, for example
+`v2026.1206.0`. The same day's next release increments `N`. Review the
+proposed version and `Changelog.md` before merging. The version stored in the
+PR determines the tag even if the PR is merged on a later date.
+Redmine and RedMica image tags use the application versions from the build
+matrix.
 
 Only merge the release PR when ready to publish. The merge into `master`
 lets tagpr create the Git tag and GitHub Release. The same workflow then

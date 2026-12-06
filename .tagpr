@@ -2,4 +2,5 @@
     releaseBranch = master
     versionFile = VERSION
     vPrefix = true
+    calendarVersioning = YYYY.0M0D.MICRO
     changelogFile = Changelog.md

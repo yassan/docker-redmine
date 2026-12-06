@@ -1,0 +1,83 @@
+name: Build and smoke-test image
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Publish the tested image to GHCR
+        type: boolean
+        default: false
+
+env:
+  IMAGE_REPO: ghcr.io/yassan/redmine
+  RUBY_IMAGE: ruby:4.0.9-slim-bookworm@sha256:7b4fd26ff09739374536c8061253a9bd4a8e0055dc71f91c68f61548af223087
+  IMAGE_REVISION: '4'
+
+jobs:
+  build:
+    name: ${{ matrix.flavor }} ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: redmine
+            version: 7.0.3
+          - flavor: redmica
+            version: 4.1.8
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build test image
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ci-redmine:${{ github.sha }}-${{ matrix.flavor }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          build-args: |
+            RUBY_IMAGE=${{ env.RUBY_IMAGE }}
+            REDMINE_FLAVOR=${{ matrix.flavor }}
+            REDMINE_VERSION=${{ matrix.version }}
+            IMAGE_REVISION=${{ env.IMAGE_REVISION }}
+
+      - name: Smoke test built image
+        env:
+          CI_IMAGE: ci-redmine:${{ github.sha }}-${{ matrix.flavor }}
+          FLAVOR: ${{ matrix.flavor }}
+          VERSION: ${{ matrix.version }}
+          CI_RUBY_VERSION: '4.0.9'
+        run: make ci-smoke
+
+      - name: Record tested build digest
+        env:
+          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "${{ matrix.flavor }} ${{ matrix.version }} build digest \`${BUILD_DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Login to GitHub Container Registry
+        if: inputs.publish
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish tested image
+        if: inputs.publish
+        env:
+          LOCAL_IMAGE: ci-redmine:${{ github.sha }}-${{ matrix.flavor }}
+          VERSION_TAG: ${{ env.IMAGE_REPO }}:${{ matrix.flavor }}-${{ matrix.version }}
+          LATEST_TAG: ${{ env.IMAGE_REPO }}:${{ matrix.flavor }}-latest
+        run: |
+          docker tag "$LOCAL_IMAGE" "$VERSION_TAG"
+          docker tag "$LOCAL_IMAGE" "$LATEST_TAG"
+          docker push "$VERSION_TAG"
+          docker push "$LATEST_TAG"
+          docker image inspect "$VERSION_TAG" --format '{{join .RepoDigests "\n"}}' >> "$GITHUB_STEP_SUMMARY"

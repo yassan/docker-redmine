@@ -185,9 +185,9 @@ GitHub Actions runs static checks for pull requests, the default branch,
 build and smoke-test both supported flavors when image inputs, the image
 workflow, or the smoke test change. Documentation and pinact configuration
 changes alone run the static checks. Manual runs always build and smoke-test
-both flavors. A pushed Git tag matching
-`v*.*.*` is the only publishing event, and publication runs only after the
-same locally loaded image has passed its flavor smoke test.
+both flavors. Publishing starts when tagpr creates a release tag or when
+`yassan` pushes a Git tag matching `v*.*.*`. Each flavor is published after
+the same locally loaded image passes its smoke test.
 
 Each release publishes versioned and flavor-specific moving tags to the GitHub
 Container Registry using the workflow's `GITHUB_TOKEN`. For the current
@@ -196,12 +196,36 @@ versions these are `ghcr.io/yassan/redmine:redmine-7.0.3`,
 and `ghcr.io/yassan/redmine:redmica-latest`. There is intentionally no unqualified
 `latest`, because it would not identify an application flavor. The workflow
 records the tested build digest and the pushed repository digest in the job
-summary. Create the release tag only after updating the version matrix,
+summary. When upgrading an application flavor, update the version matrix,
 Makefile defaults, changelog, and release metadata tests together.
 
 `make build FLAVOR=redmica` selects `REDMICA_VERSION`; an explicit `VERSION`
 still overrides that default. Pin `RUBY_IMAGE` to a tested tag or digest in
 release automation when reproducible rebuilds are required.
+
+### Releasing with tagpr
+
+Enable **Allow GitHub Actions to create and approve pull requests** under
+**Settings → Actions → General → Workflow permissions**. If Actions uses an
+allowlist, add `Songmu/tagpr@*`. The release preparation job uses the
+repository's `GITHUB_TOKEN`.
+
+After a push to `master` by `yassan`, tagpr creates or updates a release PR.
+Review the proposed distribution version in `VERSION` and the changes in
+`Changelog.md` before merging. Check the proposed version especially on the
+first release, because the repository had no existing `v*.*.*` tag when
+tagpr was introduced. Redmine and RedMica image tags still use the application
+versions from the build matrix.
+
+Only merge the release PR when ready to publish. The merge into `master`
+lets tagpr create the Git tag and GitHub Release. The same workflow then
+checks out that tag for the GHCR build and smoke tests. If publication fails,
+rerun the failed jobs from that workflow run.
+
+GitHub may queue PR-triggered runs created by `GITHUB_TOKEN` for approval.
+The CI actor restriction still applies to bot-triggered runs. If required
+checks are enabled for the release PR, push any release edits yourself to
+trigger CI as `yassan`, and check the PR status before merging.
 
 ### Pinning GitHub Actions
 

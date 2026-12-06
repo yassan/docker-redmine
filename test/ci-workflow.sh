@@ -22,12 +22,12 @@ grep -Fq 'make ci-smoke' "${IMAGE_WORKFLOW}"
 grep -Fq 'CI_RUBY_VERSION:' "${IMAGE_WORKFLOW}"
 grep -Fq 'steps.build.outputs.digest' "${IMAGE_WORKFLOW}"
 
-# A partial re-run can start at either build job.
+# A partial re-run can start at a job that performs writes.
 for condition in \
   "github.repository == 'yassan/docker-redmine' &&" \
   "github.actor == 'yassan' &&" \
   "github.triggering_actor == 'yassan' &&"; do
-  if [[ $(grep -Fc -- "${condition}" "${WORKFLOW}") != 3 ]]; then
+  if [[ $(grep -Fc -- "${condition}" "${WORKFLOW}") != 4 ]]; then
     echo "expected all CI jobs to check: ${condition}" >&2
     exit 1
   fi

@@ -180,9 +180,12 @@ make up FLAVOR=redmica VERSION=4.1.8 APP_PORT=11084 IMAGE_REPO=ghcr.io/yassan/re
 
 ## CI and Release Tags
 
-GitHub Actions builds and smoke-tests both supported flavors for pull requests,
-the default branch, `*.*-stable` branches, and manual runs. Those events do not
-log in to a registry and never push images. A pushed Git tag matching
+GitHub Actions runs static checks for pull requests, the default branch,
+`*.*-stable` branches, and manual runs. Pull requests and branch pushes
+build and smoke-test both supported flavors when image inputs, the image
+workflow, or the smoke test change. Documentation and pinact configuration
+changes alone run the static checks. Manual runs always build and smoke-test
+both flavors. A pushed Git tag matching
 `v*.*.*` is the only publishing event, and publication runs only after the
 same locally loaded image has passed its flavor smoke test.
 

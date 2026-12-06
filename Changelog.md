@@ -607,6 +607,10 @@ https://www.redmine.org/projects/redmine/wiki/MySQL_configuration
 - upgraded to redmine-2.4.3
 - generate random root password
 
+## [v2026.1206.1](https://github.com/yassan/docker-redmine/compare/v2026.1206.0...v2026.1206.1) - 2026-12-06
+
+- feat: RedmineとRedMicaのバージョンを更新 by @yassan in https://github.com/yassan/docker-redmine/pull/16
+
 ## [v2026.1206.0](https://github.com/yassan/docker-redmine/compare/v2026.0826.0...v2026.1206.0) - 2026-12-06
 
 - Redmine 7.0.3 と RedMica 4.1.8 への更新および Ruby 4.0.9 の採用 by @yassan in https://github.com/yassan/docker-redmine/pull/10
